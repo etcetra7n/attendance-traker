@@ -41,6 +41,7 @@ export function SubjectCard({
   percentage 
 }: SubjectCardProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [editName, setEditName] = useState(subject.name);
   const isLowAttendance = percentage < 75;
   const isPerfect = percentage === 100 && subject.presents > 0;
@@ -93,7 +94,7 @@ export function SubjectCard({
                   <Pencil className="w-4 h-4 mr-2" />
                   Rename
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onReset(subject.id)}>
+                <DropdownMenuItem onClick={() => setIsResetDialogOpen(true)}>
                   <RotateCcw className="w-4 h-4 mr-2" />
                   Reset Counts
                 </DropdownMenuItem>
@@ -155,6 +156,31 @@ export function SubjectCard({
                 }}
               >
                 Save Changes
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reset Attendance Data</DialogTitle>
+            </DialogHeader>
+            <div className="py-4">
+              <p className="text-muted-foreground">
+                Are you sure you want to reset the attendance counts for <span className="font-semibold text-foreground">{subject.name}</span>? This action cannot be undone.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsResetDialogOpen(false)}>Cancel</Button>
+              <Button 
+                variant="destructive"
+                onClick={() => {
+                  onReset(subject.id);
+                  setIsResetDialogOpen(false);
+                }}
+              >
+                Reset Counts
               </Button>
             </DialogFooter>
           </DialogContent>
