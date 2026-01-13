@@ -2,7 +2,7 @@ import { useAttendance } from "@/hooks/use-attendance";
 import { SubjectCard } from "@/components/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, RotateCcw, LayoutDashboard, CalendarDays, TrendingUp, AlertCircle, Plus } from "lucide-react";
+import { GraduationCap, RotateCcw, LayoutDashboard, CalendarDays, TrendingUp, AlertCircle, Plus, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -171,7 +171,7 @@ export default function Dashboard() {
           </div>
 
           <AnimatePresence>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
               {subjects.map((subject) => (
                 <SubjectCard
                   key={subject.id}
@@ -191,6 +191,7 @@ export default function Dashboard() {
         {/* Footer */}
         <footer className="text-center py-8 text-sm text-muted-foreground">
           <p>Local storage enabled • Your data stays in your browser</p>
+          <p>Made by <a className="text-primary" href="https://linktr.ee/etcetra7n" target="_blank" rel="noopener noreferrer">John <ExternalLink className="inline text-primary w-3 h-3 ml-1 mb-1"/></a></p>
         </footer>
       </main>
     </div>
