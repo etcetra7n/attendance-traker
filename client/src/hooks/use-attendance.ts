@@ -18,7 +18,7 @@ export function useAttendance() {
           setSubjects(JSON.parse(stored));
         } else {
           // Initialize with defaults if empty
-          const initialData: Subject[] = defaultSubjects.map((name) => ({
+          const initialData: Subject[] = defaultSubjects.map((name: string) => ({
             id: nanoid(),
             name,
             presents: 0,
