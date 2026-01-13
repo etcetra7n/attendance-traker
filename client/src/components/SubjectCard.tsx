@@ -1,19 +1,47 @@
 import { type Subject } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, XCircle, RotateCcw } from "lucide-react";
+import { CheckCircle2, XCircle, RotateCcw, Settings2, Trash2, Pencil } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useState } from "react";
 
 interface SubjectCardProps {
   subject: Subject;
   onPresent: (id: string) => void;
   onAbsent: (id: string) => void;
   onReset: (id: string) => void;
+  onRemove: (id: string) => void;
+  onUpdate: (id: string, name: string) => void;
   percentage: number;
 }
 
-export function SubjectCard({ subject, onPresent, onAbsent, onReset, percentage }: SubjectCardProps) {
+export function SubjectCard({ 
+  subject, 
+  onPresent, 
+  onAbsent, 
+  onReset, 
+  onRemove,
+  onUpdate,
+  percentage 
+}: SubjectCardProps) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editName, setEditName] = useState(subject.name);
   const isLowAttendance = percentage < 75;
   const isPerfect = percentage === 100 && subject.presents > 0;
   
@@ -50,16 +78,87 @@ export function SubjectCard({ subject, onPresent, onAbsent, onReset, percentage 
             </p>
           </div>
           
-          <div className={cn(
-            "flex flex-col items-end",
-            isLowAttendance ? "text-destructive" : "text-primary"
-          )}>
-            <span className="text-3xl font-bold font-display tracking-tighter">
-              {percentage}%
-            </span>
-            <span className="text-xs font-medium text-muted-foreground">Attendance</span>
+          <div className="flex flex-col items-end gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Settings2 className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => {
+                  setEditName(subject.name);
+                  setIsEditDialogOpen(true);
+                }}>
+                  <Pencil className="w-4 h-4 mr-2" />
+                  Rename
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onReset(subject.id)}>
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Reset Counts
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => {
+                    if (window.confirm(`Are you sure you want to remove ${subject.name}?`)) {
+                      onRemove(subject.id);
+                    }
+                  }}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Remove
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <div className={cn(
+              "flex flex-col items-end",
+              isLowAttendance ? "text-destructive" : "text-primary"
+            )}>
+              <span className="text-3xl font-bold font-display tracking-tighter">
+                {percentage}%
+              </span>
+              <span className="text-xs font-medium text-muted-foreground">Attendance</span>
+            </div>
           </div>
         </div>
+
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Subject Name</DialogTitle>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-name">Subject Name</Label>
+                <Input
+                  id="edit-name"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && editName.trim()) {
+                      onUpdate(subject.id, editName.trim());
+                      setIsEditDialogOpen(false);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+              <Button 
+                onClick={() => {
+                  if (editName.trim()) {
+                    onUpdate(subject.id, editName.trim());
+                    setIsEditDialogOpen(false);
+                  }
+                }}
+              >
+                Save Changes
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <div className="space-y-4">
           {/* Progress Bar */}
@@ -101,18 +200,6 @@ export function SubjectCard({ subject, onPresent, onAbsent, onReset, percentage 
               <XCircle className="w-4 h-4 mr-2" />
               Absent
             </Button>
-          </div>
-          
-          <div className="pt-2 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-             <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onReset(subject.id)}
-                className="text-muted-foreground hover:text-destructive text-xs h-8"
-             >
-                <RotateCcw className="w-3 h-3 mr-1.5" />
-                Reset Subject
-             </Button>
           </div>
         </div>
       </div>

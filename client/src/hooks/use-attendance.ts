@@ -96,6 +96,26 @@ export function useAttendance() {
     };
   };
 
+  const addSubject = (name: string) => {
+    const newSubject: Subject = {
+      id: nanoid(),
+      name,
+      presents: 0,
+      absents: 0,
+    };
+    setSubjects((prev) => [...prev, newSubject]);
+  };
+
+  const removeSubject = (id: string) => {
+    setSubjects((prev) => prev.filter((sub) => sub.id !== id));
+  };
+
+  const updateSubject = (id: string, name: string) => {
+    setSubjects((prev) =>
+      prev.map((sub) => (sub.id === id ? { ...sub, name } : sub))
+    );
+  };
+
   return {
     subjects,
     isLoading,
@@ -103,6 +123,9 @@ export function useAttendance() {
     markAbsent,
     resetSubject,
     resetAll,
+    addSubject,
+    removeSubject,
+    updateSubject,
     getPercentage,
     stats: getTotalStats(),
   };

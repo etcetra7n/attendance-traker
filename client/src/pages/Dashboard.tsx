@@ -2,9 +2,13 @@ import { useAttendance } from "@/hooks/use-attendance";
 import { SubjectCard } from "@/components/SubjectCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, RotateCcw, LayoutDashboard, CalendarDays, TrendingUp, AlertCircle } from "lucide-react";
+import { GraduationCap, RotateCcw, LayoutDashboard, CalendarDays, TrendingUp, AlertCircle, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useState } from "react";
 
 export default function Dashboard() {
   const { 
@@ -14,9 +18,23 @@ export default function Dashboard() {
     markAbsent, 
     resetSubject,
     resetAll,
+    addSubject,
+    removeSubject,
+    updateSubject,
     getPercentage,
     stats 
   } = useAttendance();
+
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
+  const handleAddSubject = () => {
+    if (newSubjectName.trim()) {
+      addSubject(newSubjectName.trim());
+      setNewSubjectName("");
+      setIsAddDialogOpen(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -115,9 +133,41 @@ export default function Dashboard() {
 
         {/* Subjects Grid */}
         <section>
-          <div className="flex items-center gap-3 mb-6">
-            <LayoutDashboard className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold font-display">Subject Breakdown</h2>
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <LayoutDashboard className="w-5 h-5 text-primary" />
+              <h2 className="text-2xl font-bold font-display">Subject Breakdown</h2>
+            </div>
+
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="shadow-lg shadow-primary/20">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Subject
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Subject</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="subject-name">Subject Name</Label>
+                    <Input
+                      id="subject-name"
+                      placeholder="e.g. Mathematics"
+                      value={newSubjectName}
+                      onChange={(e) => setNewSubjectName(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAddSubject()}
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
+                  <Button onClick={handleAddSubject}>Add Subject</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <AnimatePresence>
@@ -130,6 +180,8 @@ export default function Dashboard() {
                   onPresent={markPresent}
                   onAbsent={markAbsent}
                   onReset={resetSubject}
+                  onRemove={removeSubject}
+                  onUpdate={updateSubject}
                 />
               ))}
             </div>
